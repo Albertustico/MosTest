@@ -1,0 +1,22 @@
+name: MosTest
+options:
+  deploymentTarget:
+    iOS: '16.0'
+targets:
+  MosTest:
+    type: application
+    platform: iOS
+    sources:
+      - path: MosTest
+        excludes: [Info.plist]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mos.hudtest
+        PRODUCT_NAME: MosTest
+        INFOPLIST_FILE: MosTest/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SWIFT_VERSION: '5.0'
+        TARGETED_DEVICE_FAMILY: '1'
+        CODE_SIGNING_ALLOWED: NO
+    scheme:
+      gatherCoverageData: false
