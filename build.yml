@@ -1,0 +1,41 @@
+name: Build unsigned iOS IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build for physical iPhone
+        run: |
+          set -euo pipefail
+          xcodebuild -project MosTest.xcodeproj -scheme MosTest \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY='' build
+      - name: Package unsigned IPA
+        run: |
+          set -euo pipefail
+          mkdir -p dist/Payload
+          ditto build/Build/Products/Release-iphoneos/MosTest.app dist/Payload/MosTest.app
+          test -f dist/Payload/MosTest.app/MosTest
+          plutil -lint dist/Payload/MosTest.app/Info.plist
+          cd dist
+          zip -qry MosTest.ipa Payload
+          unzip -t MosTest.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MosTest
+          path: dist/MosTest.ipa
+          if-no-files-found: error
